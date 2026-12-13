@@ -1,245 +1,145 @@
 # ILMO — Islamic Knowledge Without Distraction
 
-> **A curated, distraction-free portal and mobile app for beneficial Islamic lectures, Quran recitations, and reminders.**
+> *In the name of Allah, the Most Merciful, the Especially Merciful.*  
+> **A humble, distraction-free web portal and mobile app built to make beneficial Islamic lectures, Quran recitations, and reminders easier to access.**
 
 [![Download Android APK](https://img.shields.io/badge/Download-Android%20APK%20(v1)-10B981?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Siddiq2772/ilmo/releases/tag/v1)
 [![GitHub Release](https://img.shields.io/github/v/release/Siddiq2772/ilmo?style=for-the-badge&color=059669)](https://github.com/Siddiq2772/ilmo/releases/tag/v1)
 
 ---
 
-## 📱 Mobile App (Android APK)
+## Why ILMO Exists
 
-Download the official standalone Android APK directly from GitHub Releases:
+Conventional video platforms make it easy to lose focus—even when we open them with the intention of seeking beneficial knowledge. **ILMO** is a modest attempt to offer a quieter, ad-free space focused solely on Islamic learning, free from algorithmic rabbit holes, autoplay distractions, and unrelated recommendations.
 
-👉 **[Download ILMO v1 Android APK](https://github.com/Siddiq2772/ilmo/releases/tag/v1)**
-
-### Installation on Android:
-1. Tap the download link above to download the APK.
-2. Open the downloaded file from your notification tray or Downloads folder.
-3. If prompted by Android, permit "Install unknown apps" for your browser.
-4. Tap **Install** to enjoy ILMO as a fast, distraction-free app on your home screen.
+We do not claim perfection; this library is continuously refined to keep only beneficial, knowledge-focused channels and remove unrelated or distracting content.
 
 ---
 
-## Overview
+## Mobile App (Android APK)
 
-**ILMO** is designed to provide an ad-free, recommendation-trap-free learning environment. Unlike conventional social video platforms, ILMO features:
+You can download the standalone Android APK from GitHub Releases:
 
-- **630+ Curated Channels**: Selected scholars, educators, and institutions across 9 topic categories.
-- **20,000+ Videos**: Genuine lectures, Quran tafseer, and reminders without playlist duplicates.
-- **Automated Weekly Ingestion**: Keeps content fresh through scheduled GitHub Actions pipelines.
-- **Distraction-Free Video Theater**: Videos play in a focused local overlay without algorithmic rabbit holes, external recommendations, comments, or autoplay ads.
-- **Progressive Web App (PWA)**: Installable as a standalone app on Android, iOS, Windows, macOS, and ChromeOS.
-- **Adaptive Light & Dark Themes**: Automatic system color scheme detection (`prefers-color-scheme`) with a one-click toggle in the header and preferences modal.
-- **Infinite YouTube-Style Feed**: Smooth, non-repeating batch loading as you scroll down.
-- **Smart Internal Recommendations**: Each video modal displays verified, related lectures from your selected library with automatic broken-thumbnail replacement.
-- **Zero-Dependency Core**: Runs directly in any modern browser using pure HTML5, CSS3, and modern vanilla JavaScript.
+- **[Download ILMO v1 Android APK](https://github.com/Siddiq2772/ilmo/releases/tag/v1)**
+
+### Installing on Android
+1. Download the APK from the link above.
+2. Open the file from your notification tray or Downloads folder.
+3. If prompted, allow **Install unknown apps** for your browser.
+4. Tap **Install**.
+
+---
+
+## Key Features
+
+- **1,000+ Curated Channels:** Scholars, institutes, and educators organized across 9 Islamic topic categories.
+- **40,000+ Videos:** Quran & Tafseer, Lectures & Islamic Studies, Reminders & Spirituality, Islamic History, Dawah, and more.
+- **Fast Progressive Loading:** Video metadata is split by category and loaded from smallest to largest (`data/cat_*.js`), with full descriptions loaded last in the background (`data/descriptions.js`), keeping initial page load lightweight even on slower mobile connections.
+- **Distraction-Free Theater Mode:** Videos play in a clean overlay without external recommendations, comment sections, or autoplay traps.
+- **PWA & Offline-Ready Caching:** Installable on Android, iOS, Windows, macOS, and ChromeOS, with a Service Worker (`sw.js`) that uses **Network-First** caching for data chunks so users receive updates automatically when online while keeping offline fallback.
+- **Adaptive Light & Dark Themes:** Respects system color preferences (`prefers-color-scheme`) with a manual toggle.
+- **Zero-Dependency Frontend:** Built with plain HTML5, CSS3, and vanilla JavaScript.
 
 ---
 
 ## Quick Start
 
-### 1. Running the Web Application
-
-You can open the application locally in any browser:
-
-- **Via Local HTTP Server (Recommended)**:
+### Running Locally
+- **Via Local HTTP Server (Recommended):**
   ```powershell
-  # Using Python (built-in)
+  # Using Python
   python -m http.server 8000
 
-  # Or using Node.js npx
+  # Or using Node.js
   npx serve .
   ```
   Then open `http://localhost:8000` in your browser.
 
-- **Direct File Opening**:
-  Open `index.html` or `test.html` directly in your browser. Companion files (`videos.js`) ensure complete functionality even under restrictive local file protocols (`file:///`).
+- **Direct File Opening:**
+  You can also open `index.html` directly in your browser (`file:///`). All data chunks are packaged as `.js` files so the app works offline and without a server.
 
 ---
 
-## Scripts & CLI Automation
+## Scripts & Automation
 
-ILMO includes dedicated, multi-threaded CLI tools and one-click Windows batch scripts (`.bat`) for managing channels and video feeds.
+Management scripts and Windows launchers live in [`scripts/`](scripts/):
 
-### 1. Scrape New Videos (`scrape_new_videos.js`)
-
-Scrapes the latest videos from channels already in your library. **Strictly deduplicates** against existing videos so only new videos are added, and validates 11-character video IDs (filtering out broken playlists).
-
-#### Commands:
+### 1. Rebuild Website Data Chunks (`scripts/build_chunks.py`)
+Generates the progressive-loading category files (`data/cat_*.js`), `data/descriptions.js`, and `data/manifest.js` from `videos.json`.
 ```powershell
-# Interactive Menu (Double-click or run directly)
-scrape_new_videos.bat
+python scripts/build_chunks.py
+```
+
+### 2. Scrape New Videos (`scripts/scrape_new_videos.js`)
+Fetches the latest videos from channels in `channels.json` via official YouTube Atom RSS feeds (no API key required), deduplicates against `videos.json`, and rebuilds `data/` chunks automatically.
+```powershell
+# Interactive launcher (Windows)
+scripts\scrape_new_videos.bat
+
+# Scrape all channels
+node scripts/scrape_new_videos.js --all
+
+# Scrape a specific channel
+node scripts/scrape_new_videos.js "Mufti Menk"
+node scripts/scrape_new_videos.js @yaqeeninstitute
+```
+
+### 3. Add a Channel (`scripts/add_channel.js`)
+Resolves a YouTube channel, assigns a category, imports its recent videos, and synchronizes `channels.json`, `videos.json`, `videos.js`, `data/`, and `datasets/`.
+```powershell
+scripts\add_channel.bat
 # or
-node scrape_new_videos.js
-
-# Scrape all channels in library (930+ channels)
-node scrape_new_videos.js --all
-
-# Scrape the top N channels
-node scrape_new_videos.js --limit 50
-
-# Scrape a specific channel by Name or @Handle
-node scrape_new_videos.js "Mufti Menk"
-node scrape_new_videos.js @yaqeeninstitute
+node scripts/add_channel.js "https://www.youtube.com/@yaqeeninstitute"
+node scripts/add_channel.js @yaqeeninstitute
+node scripts/add_channel.js UC_CHANNEL_ID
 ```
 
-#### What It Does:
-- Scans `channels.json` using **8 concurrent workers**.
-- Fetches official YouTube Atom RSS feeds without requiring any YouTube API keys.
-- Skips videos that already exist in `videos.json`.
-- Sorts the database chronologically (newest first).
-- Atomically synchronizes `videos.json` and `videos.js`.
-
----
-
-### 2. Add a Channel (`add_channel.js`)
-
-Adds a new Islamic YouTube channel and automatically imports its latest videos.
-
-#### Commands:
+### 4. Remove a Channel & Its Videos (`scripts/remove_channel.js`)
+Removes a channel and all of its videos across `channels.json`, `videos.json`, `videos.js`, `data/`, and `datasets/`.
 ```powershell
-# Interactive Wizard (Double-click or run directly)
-add_channel.bat
+scripts\remove_channel.bat
 # or
-node add_channel.js
-
-# By YouTube Channel URL
-node add_channel.js "https://www.youtube.com/@yaqeeninstitute"
-
-# By @Handle
-node add_channel.js @yaqeeninstitute
-
-# By Channel ID (UC...)
-node add_channel.js UC_CHANNEL_ID_HERE
+node scripts/remove_channel.js -y "Channel Name"
+node scripts/remove_channel.js -y UC_CHANNEL_ID
 ```
 
-#### What It Does:
-1. Auto-resolves the true channel ID (`UC...`), display name, and `@handle`.
-2. Prompts you to pick one of the 9 Islamic topic categories:
-   - *Lectures & Islamic Studies*
-   - *Quran & Tafseer*
-   - *Reminders & Spirituality*
-   - *Dawah & Outreach*
-   - *Islamic History & Stories*
-   - *Children & Family*
-   - *Nasheeds & Islamic Arts*
-   - *Documentaries & Media*
-   - *General Islamic*
-3. Ingests all recent videos from the channel feed.
-4. Synchronizes entries across `channels.json`, `videos.json`, `videos.js`, `channel_ids.txt`, and `channel_ids_with_names.txt`.
-
----
-
-### 3. Remove a Channel & Its Videos (`remove_channel.js`)
-
-Safely and permanently deletes a channel along with all of its associated videos across the entire project.
-
-#### Commands:
-```powershell
-# Interactive Prompt (Double-click or run directly)
-remove_channel.bat
-# or
-node remove_channel.js
-
-# By Channel Name
-node remove_channel.js "Channel Name"
-
-# By @Handle
-node remove_channel.js @handle_name
-
-# By Channel ID
-node remove_channel.js UC_CHANNEL_ID_HERE
-
-# Auto-confirm without prompting (useful for scripts)
-node remove_channel.js -y "Channel Name"
-```
-
-#### What It Does:
-- Searches across `channels.json` and `videos.json`.
-- Previews the matching channels and count of videos to be deleted.
-- Asks for confirmation (`y/N`).
-- Removes records cleanly from:
-  - `videos.json`
-  - `videos.js`
-  - `channels.json`
-  - `islam_channels.json`
-  - `islam_channels.csv`
-  - `channel_ids.txt`
-  - `channel_ids_with_names.txt`
-  - `channels_without_uc_id.txt`
-
----
-
-### 4. Python Feed Ingestion Pipeline (`fetch_feeds.py`)
-
-A Python alternative to scrape Atom XML feeds with fallback scraping support.
-
-#### Commands:
-```powershell
-# Run via Windows batch launcher
-update_videos.bat
-
-# Or run directly via Python
-python fetch_feeds.py --limit 25
-python fetch_feeds.py --all --workers 6
-```
+### 5. GitHub Actions Workflows
+Automated workflows in [`.github/workflows/`](.github/workflows/) support:
+- **Weekly Feed Ingestion** (`weekly_feed_update.yml`) — Runs every Sunday at 00:00 UTC.
+- **Add Channel** (`add_channel.yml`) — Manual trigger from the Actions tab.
+- **Remove Channel** (`remove_channel.yml`) — Manual trigger from the Actions tab.
 
 ---
 
 ## Project Structure
 
-```
+```text
 islamicvideos/
-├── index.html                 # Main web application entry point
-├── test.html                  # Testing & development staging page
-├── manifest.json              # Progressive Web App (PWA) manifest
-├── sw.js                      # Service Worker for offline asset caching
+├── index.html                  # Main web application
+├── manifest.json               # PWA manifest
+├── sw.js                       # Service Worker (Network-First for data chunks)
+├── channels.json               # Curated channel list & metadata
+├── videos.json                 # Master video database
+├── videos.js                   # Legacy single-file bundle
 │
 ├── css/
-│   └── styles.css             # Theme tokens, layout, and component styles
-│
+│   └── styles.css              # Theme tokens, layout, and component styles
 ├── js/
-│   └── app.js                 # App state, feed rendering, search, and player logic
+│   └── app.js                  # UI state, progressive loader, search, and player
+├── icons/                      # PWA icons (192px, 512px, maskable, SVG)
+├── data/                       # Progressive chunks generated by build_chunks.py
+│   ├── manifest.js             # Load order (smallest -> largest)
+│   ├── cat_*.js                # Per-category video lists (without descriptions)
+│   └── descriptions.js         # Video descriptions map loaded last
 │
-├── icons/                     # PWA icons (192px, 512px, maskable, SVG)
-│   ├── icon-192.png
-│   ├── icon-512.png
-│   ├── icon-maskable-192.png
-│   ├── icon-maskable-512.png
-│   └── icon.svg
-│
-├── data/
-│   ├── videos.json            # Primary video database (~19,800+ videos)
-│   ├── videos.js              # Standalone companion file for local execution
-│   ├── channels.json          # Curated channel list with metadata
-│   ├── islam_channels.json    # Extended channel directory
-│   ├── islam_channels.csv     # Tabular channel export
-│   └── channel_ids.txt        # UC ID index
-│
-└── automation/
-    ├── add_channel.js         # Node CLI to add channel & ingest videos
-    ├── add_channel.bat        # Windows launcher for add_channel.js
-    ├── remove_channel.js      # Node CLI to remove channel & purge videos
-    ├── remove_channel.bat     # Windows launcher for remove_channel.js
-    ├── scrape_new_videos.js   # Fast concurrent video feed scraper
-    ├── scrape_new_videos.bat  # Windows launcher for scrape_new_videos.js
-    ├── fetch_feeds.py         # Python RSS ingestion script
-    └── update_videos.bat      # Windows launcher for fetch_feeds.py
+├── scripts/                    # Node, Python, and .bat maintenance tools
+├── datasets/                   # Extended channel directories, CSVs, and ID lists
+├── plans/                      # Architecture and planning notes
+└── .github/workflows/          # Automated GitHub Actions pipelines
 ```
 
 ---
 
-## Video Validation & Deduplication
+## Acknowledgments
 
-To preserve data integrity and prevent broken thumbnails:
-- **Strict 11-Character ID Check**: YouTube video IDs must match `/^[a-zA-Z0-9_-]{11}$/`.
-- **Playlist Elimination**: YouTube playlists (`PL...`, `OL...`, `FL...`) are explicitly filtered out, preventing empty or 120×90 broken thumbnail placeholders.
-- **Live Error Replacement**: In the video theater's recommendation panel, if an image ever encounters an error or returns YouTube's placeholder, `app.js` replaces the card in real-time with another valid lecture.
-
----
-
-## License
-
-This project is created for educational and beneficial community purposes. All video content belongs to their respective creators and educators on YouTube.
-
+All credit and benefit belong to Allah alone. Every lecture, recitation, and reminder belongs to its respective scholars, teachers, and creators on YouTube—may Allah reward them abundantly for sharing knowledge. Any mistakes or oversights in curation or code are entirely ours, and feedback or corrections are always welcome.
