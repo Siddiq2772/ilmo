@@ -1,5 +1,5 @@
 // ILMO Service Worker
-const CACHE_NAME = "ilmo-cache-v1";
+const CACHE_NAME = "ilmo-cache-v2";
 const PRECACHE_ASSETS = [
   "./",
   "index.html",
@@ -50,8 +50,8 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Network-first for videos.js / videos.json so user gets latest feeds, falling back to cache
-  if (url.pathname.endsWith("videos.js") || url.pathname.endsWith("videos.json")) {
+  // Network-first for data chunks, descriptions, and videos.json/videos.js so user gets latest feeds, falling back to cache
+  if (url.pathname.includes("/data/") || url.pathname.endsWith("videos.js") || url.pathname.endsWith("videos.json")) {
     event.respondWith(
       fetch(event.request)
         .then((response) => {

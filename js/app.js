@@ -1596,7 +1596,8 @@ function openPlayer(videoId, triggerElement) {
   <span class="meta-dot"></span><span>${escapeHTML(formatDate(video.publishedAt))}</span>
   ${video.speaker ? `<span class="meta-dot"></span><span>${escapeHTML(video.speaker)}</span>` : ""}
 `;
-    dom.playerDescription.textContent = video.description || "No description is available for this video.";
+    const descFallback = window.VIDEO_DESCRIPTIONS ? "No description is available for this video." : "Loading description...";
+    dom.playerDescription.textContent = video.description || descFallback;
     dom.descriptionBox.classList.add("collapsed");
     dom.descriptionToggle.hidden = !(video.description && video.description.length > 180);
     dom.descriptionToggle.textContent = "Show more";
@@ -2709,21 +2710,63 @@ function initEvents() {
 // =========================================================
 // 13. INITIALISE APPLICATION
 // =========================================================
+function loadScript(src) {
+    return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.async = true;
+        s.onload = resolve;
+        s.onerror = reject;
+        document.body.appendChild(s);
+    });
+}
+
 async function loadVideos() {
-    try {
-        const response = await fetch("videos.json");
-        if (response.ok) {
-            const data = await response.json();
-            if (Array.isArray(data) && data.length > 0) {
-                VIDEOS = data.filter(v => isValidVideoId(v.id));
-                return;
-            }
-        }
-    } catch (e) {
-        console.info("Direct fetch of videos.json unavailable (e.g. file:// protocol restriction); using videos.js fallback.");
-    }
     if (window.VIDEOS_DATA && Array.isArray(window.VIDEOS_DATA)) {
         VIDEOS = window.VIDEOS_DATA.filter(v => isValidVideoId(v.id));
+    }
+}
+
+async function loadRemainingChunksInBackground() {
+    const manifest = window.VIDEOS_MANIFEST;
+    if (!manifest || !Array.isArray(manifest.categories)) return;
+
+    // Index 0 is loaded synchronously in HTML; load remaining categories smallest -> largest
+    for (let i = 1; i < manifest.categories.length; i++) {
+        const src = manifest.categories[i];
+        const prevLen = (window.VIDEOS_DATA || []).length;
+        try {
+            await loadScript(src);
+            const added = (window.VIDEOS_DATA || []).slice(prevLen).filter(v => isValidVideoId(v.id));
+            if (added.length > 0) {
+                VIDEOS.push(...added);
+                indexVideos(added);
+                renderAll();
+            }
+        } catch (err) {
+            console.warn("Failed to load category chunk:", src, err);
+        }
+    }
+
+    // Load descriptions last
+    if (manifest.descriptions) {
+        try {
+            await loadScript(manifest.descriptions);
+            const descMap = window.VIDEO_DESCRIPTIONS || {};
+            for (let i = 0; i < VIDEOS.length; i++) {
+                const d = descMap[VIDEOS[i].id];
+                if (d) VIDEOS[i].description = d;
+            }
+            indexVideos(VIDEOS);
+
+            if (state.currentVideo && dom.playerModal && dom.playerModal.classList.contains("open")) {
+                const updatedDesc = descMap[state.currentVideo.id] || "No description is available for this video.";
+                dom.playerDescription.textContent = updatedDesc;
+                dom.descriptionToggle.hidden = !(updatedDesc && updatedDesc.length > 180);
+            }
+        } catch (err) {
+            console.warn("Failed to load video descriptions:", err);
+        }
     }
 }
 
@@ -2744,6 +2787,7 @@ async function init() {
     initEvents();
     renderAll();
     history.replaceState(getCurrentNavSnapshot(), "");
+    loadRemainingChunksInBackground();
 
     // If first-time visitor, present the onboarding customization modal
     if (!userPreferences.onboarded) {

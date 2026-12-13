@@ -17,6 +17,24 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 const readline = require('readline');
+const { execFileSync } = require('child_process');
+
+function rebuildDataChunks() {
+    const script = path.join(WORKSPACE_DIR, 'build_chunks.py');
+    if (!fs.existsSync(script)) return;
+    for (const py of ['python3', 'python']) {
+        try {
+            execFileSync(py, [script], { stdio: 'inherit', cwd: WORKSPACE_DIR });
+            return;
+        } catch (e) {
+            if (e.code !== 'ENOENT') {
+                console.warn(`[Warning] build_chunks.py failed (${py}):`, e.message);
+                return;
+            }
+        }
+    }
+    console.warn('[Warning] Python not found; skipped rebuilding data/ chunks.');
+}
 
 const WORKSPACE_DIR = __dirname;
 const CHANNELS_JSON_PATH = path.join(WORKSPACE_DIR, 'channels.json');
@@ -306,6 +324,8 @@ async function main() {
         // Save videos.js
         fs.writeFileSync(VIDEOS_JS_PATH, 'window.VIDEOS_DATA = ' + JSON.stringify(combined) + ';\n', 'utf8');
         console.log(`[OK] Synchronized videos.js`);
+
+        rebuildDataChunks();
     } else {
         console.log('All channels are already up-to-date. No new videos to append.');
     }

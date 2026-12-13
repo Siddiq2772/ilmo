@@ -16,6 +16,24 @@ const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
 const https = require('https');
+const { execFileSync } = require('child_process');
+
+function rebuildDataChunks() {
+    const script = path.join(WORKSPACE_DIR, 'build_chunks.py');
+    if (!fs.existsSync(script)) return;
+    for (const py of ['python3', 'python']) {
+        try {
+            execFileSync(py, [script], { stdio: 'inherit', cwd: WORKSPACE_DIR });
+            return;
+        } catch (e) {
+            if (e.code !== 'ENOENT') {
+                console.warn(`[Warning] build_chunks.py failed (${py}):`, e.message);
+                return;
+            }
+        }
+    }
+    console.warn('[Warning] Python not found; skipped rebuilding data/ chunks.');
+}
 
 const WORKSPACE_DIR = __dirname;
 const CHANNELS_JSON_PATH = path.join(WORKSPACE_DIR, 'channels.json');
@@ -871,6 +889,9 @@ async function main() {
     saveChannelMetadata(channelId, name, chosenCategory, handle, totalChannelVideos);
 
     console.log(`[OK] videos.json and videos.js updated: added ${newVideosCount} new video(s)`);
+    if (newVideosCount > 0) {
+        rebuildDataChunks();
+    }
     console.log(`[OK] channels.json updated for "${name}" (total videos in library: ${totalChannelVideos})`);
 
     console.log('\n====================================================');

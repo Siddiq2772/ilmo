@@ -13,6 +13,24 @@
 const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
+const { execFileSync } = require('child_process');
+
+function rebuildDataChunks() {
+    const script = path.join(WORKSPACE_DIR, 'build_chunks.py');
+    if (!fs.existsSync(script)) return;
+    for (const py of ['python3', 'python']) {
+        try {
+            execFileSync(py, [script], { stdio: 'inherit', cwd: WORKSPACE_DIR });
+            return;
+        } catch (e) {
+            if (e.code !== 'ENOENT') {
+                console.warn(`[Warning] build_chunks.py failed (${py}):`, e.message);
+                return;
+            }
+        }
+    }
+    console.warn('[Warning] Python not found; skipped rebuilding data/ chunks.');
+}
 
 const WORKSPACE_DIR = __dirname;
 const VIDEOS_JSON_PATH = path.join(WORKSPACE_DIR, 'videos.json');
@@ -321,7 +339,10 @@ async function main() {
         }
     }
 
-    console.log('\n====================================================');
+    console.log(`\n====================================================`);
+    if (videosRemoved > 0) {
+        rebuildDataChunks();
+    }
     console.log(` Successfully removed ${channelsRemoved} channel(s) and ${videosRemoved.toLocaleString()} video(s)!`);
     console.log('====================================================\n');
 }
