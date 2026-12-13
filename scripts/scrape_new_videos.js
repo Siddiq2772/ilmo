@@ -22,12 +22,13 @@ const { execFileSync } = require('child_process');
 function rebuildDataChunks() {
     const script = path.join(__dirname, 'build_chunks.py');
     if (!fs.existsSync(script)) return;
-    for (const py of ['python3', 'python']) {
+    const candidates = process.platform === 'win32' ? ['python', 'python3'] : ['python3', 'python'];
+    for (const py of candidates) {
         try {
             execFileSync(py, [script], { stdio: 'inherit', cwd: WORKSPACE_DIR });
             return;
         } catch (e) {
-            if (e.code !== 'ENOENT') {
+            if (e.code !== 'ENOENT' && e.code !== 'EACCES') {
                 console.warn(`[Warning] build_chunks.py failed (${py}):`, e.message);
                 return;
             }
