@@ -3747,16 +3747,6 @@
   },
   {
     "id": "",
-    "name": "Hi-Tech Islamic Naat",
-    "category": "Nasheeds & Islamic Arts",
-    "handle": "@HiTechIslamic",
-    "country": "United Kingdom",
-    "subscribers": "15.4m",
-    "video_count": "2,427",
-    "channel_url": "https://www.youtube.com/@HiTechIslamic"
-  },
-  {
-    "id": "",
     "name": "Hidayat Ki Kiran (ÛØ¯Ø§ÛØª Ú©Û Ú©Ø±Ù)",
     "category": "Quran & Tafseer",
     "handle": "@hidayat-ki-kiran",
@@ -5916,16 +5906,6 @@
     "channel_url": "https://www.youtube.com/channel/UCcfIBWDJqrF0RUq7fCq2LdQ"
   },
   {
-    "id": "UCkWoCVbTBUVc3482CGpSPtQ",
-    "name": "LEAD INTEGRITY",
-    "category": "General Islamic",
-    "handle": "",
-    "country": "Unknown",
-    "subscribers": "74",
-    "video_count": "1",
-    "channel_url": "https://www.youtube.com/channel/UCkWoCVbTBUVc3482CGpSPtQ"
-  },
-  {
     "id": "",
     "name": "Learn Dua And Wazifa",
     "category": "Quran & Tafseer",
@@ -6094,16 +6074,6 @@
     "subscribers": "14.1k",
     "video_count": "15",
     "channel_url": "https://www.youtube.com/channel/UCsROU2r2a71eGHbciJwOg1g"
-  },
-  {
-    "id": "UC52p2u1v-v_hj4RBrbu9R9w",
-    "name": "Lily Jay",
-    "category": "Dawah & Outreach",
-    "handle": "",
-    "country": "Unknown",
-    "subscribers": "611000",
-    "video_count": "1",
-    "channel_url": "https://www.youtube.com/channel/UC52p2u1v-v_hj4RBrbu9R9w"
   },
   {
     "id": "UCQTkkuboMo9krD2Vey_5gMQ",
@@ -6676,6 +6646,16 @@
     "channel_url": "https://www.youtube.com/channel/UC-V496kekrz5-ihBeHvWCGA"
   },
   {
+    "id": "UCqcTgvMEeG529wME-Wf4cdw",
+    "name": "Menk motivation",
+    "category": "Reminders & Spirituality",
+    "handle": "@Menkmotivation-d7w",
+    "country": "Unknown",
+    "subscribers": "N/A",
+    "video_count": "1",
+    "channel_url": "https://www.youtube.com/channel/UCqcTgvMEeG529wME-Wf4cdw"
+  },
+  {
     "id": "",
     "name": "MercifulServant",
     "category": "Reminders & Spirituality",
@@ -7054,6 +7034,16 @@
     "subscribers": "10000",
     "video_count": "1",
     "channel_url": "https://www.youtube.com/channel/UCu7Jkf9H40dECwJg_O_GDPA"
+  },
+  {
+    "id": "UCNB_OaI4524fASt8h0IL8dw",
+    "name": "Mufti Menk",
+    "category": "Lectures & Islamic Studies",
+    "handle": "",
+    "country": "Unknown",
+    "subscribers": "N/A",
+    "video_count": "15",
+    "channel_url": "https://www.youtube.com/channel/UCNB_OaI4524fASt8h0IL8dw"
   },
   {
     "id": "UCXjZfyhudt5azzyBdl_BLtw",
@@ -10312,6 +10302,16 @@
     "channel_url": "https://www.youtube.com/channel/UCeccrNGLzk6d0M_vaomD3LQ"
   },
   {
+    "id": "UCs03Xqn7iGA4UqjYPZx_6Gg",
+    "name": "Soban Attari",
+    "category": "Lectures & Islamic Studies",
+    "handle": "@SobanAttari26",
+    "country": "Unknown",
+    "subscribers": "N/A",
+    "video_count": "30",
+    "channel_url": "https://www.youtube.com/channel/UCs03Xqn7iGA4UqjYPZx_6Gg"
+  },
+  {
     "id": "",
     "name": "Solaman Islamic story",
     "category": "General Islamic",
@@ -11843,16 +11843,6 @@
   },
   {
     "id": "",
-    "name": "Think n Believe",
-    "category": "Children & Family",
-    "handle": "@ThinknBelieve1",
-    "country": "India",
-    "subscribers": "12.4k",
-    "video_count": "333",
-    "channel_url": "https://www.youtube.com/channel/UCoQuPzorBx5StozvyZfw-dQ"
-  },
-  {
-    "id": "",
     "name": "Thom J. DÃ©filet (Ø±ÙÙØ§Ù)",
     "category": "Dawah & Outreach",
     "handle": "@thomdefilet",
@@ -11880,16 +11870,6 @@
     "subscribers": "15.6k",
     "video_count": "137",
     "channel_url": "https://www.youtube.com/channel/UC7Cc_jd8m5zLMqUnq3IjN8Q"
-  },
-  {
-    "id": "",
-    "name": "TINKI",
-    "category": "Reminders & Spirituality",
-    "handle": "@IamTINKI",
-    "country": "Bangladesh",
-    "subscribers": "136k",
-    "video_count": "1,269",
-    "channel_url": "https://www.youtube.com/channel/UCFUfFRxfg5BYdBkDNBiVUQg"
   },
   {
     "id": "",
@@ -12736,11 +12716,11 @@
   {
     "id": "UCTedHfyVtctMgTWX2uZkEDQ",
     "name": "Youth Club",
-    "category": "Documentaries & Media",
-    "handle": "",
+    "category": "Lectures & Islamic Studies",
+    "handle": "@youthclubpk",
     "country": "Unknown",
-    "subscribers": "1710000",
-    "video_count": "1",
+    "subscribers": "N/A",
+    "video_count": "35",
     "channel_url": "https://www.youtube.com/channel/UCTedHfyVtctMgTWX2uZkEDQ"
   },
   {
