@@ -1794,17 +1794,17 @@ function closeMobileDrawer(fromPopState = false) {
 
 function navigateFromSidebar(button) {
     if (button.id === "installAppSidebar" || button.classList.contains("install-app-btn") || button.dataset.action === "install-app") {
-        closeMobileDrawer();
+        closeMobileDrawer(true);
         openInstallModal();
         return;
     }
     if (button.id === "sidebarSettings" || button.dataset.action === "settings") {
-        closeMobileDrawer();
+        closeMobileDrawer(true);
         openPreferencesModal(false);
         return;
     }
     if (button.id === "sidebarChannelRequest" || button.dataset.action === "channel-request") {
-        closeMobileDrawer();
+        closeMobileDrawer(true);
         openChannelRequestModal("add");
         return;
     }
@@ -2640,12 +2640,6 @@ function initEvents() {
         });
     }
 
-    if (dom.sidebarChannelRequest) {
-        dom.sidebarChannelRequest.addEventListener("click", () => {
-            closeMobileDrawer();
-            openChannelRequestModal("add");
-        });
-    }
     if (dom.footerChannelRequest) {
         dom.footerChannelRequest.addEventListener("click", () => openChannelRequestModal("add"));
     }
