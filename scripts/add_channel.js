@@ -19,7 +19,7 @@ const https = require('https');
 const { execFileSync } = require('child_process');
 
 function rebuildDataChunks() {
-    const script = path.join(WORKSPACE_DIR, 'build_chunks.py');
+    const script = path.join(__dirname, 'build_chunks.py');
     if (!fs.existsSync(script)) return;
     for (const py of ['python3', 'python']) {
         try {
@@ -35,14 +35,15 @@ function rebuildDataChunks() {
     console.warn('[Warning] Python not found; skipped rebuilding data/ chunks.');
 }
 
-const WORKSPACE_DIR = __dirname;
+const WORKSPACE_DIR = path.resolve(__dirname, '..');
+const DATASETS_DIR = path.join(WORKSPACE_DIR, 'datasets');
 const CHANNELS_JSON_PATH = path.join(WORKSPACE_DIR, 'channels.json');
 const VIDEOS_JSON_PATH = path.join(WORKSPACE_DIR, 'videos.json');
 const VIDEOS_JS_PATH = path.join(WORKSPACE_DIR, 'videos.js');
-const ISLAM_CHANNELS_JSON_PATH = path.join(WORKSPACE_DIR, 'islam_channels.json');
-const ISLAM_CHANNELS_CSV_PATH = path.join(WORKSPACE_DIR, 'islam_channels.csv');
-const CHANNEL_IDS_TXT_PATH = path.join(WORKSPACE_DIR, 'channel_ids.txt');
-const CHANNEL_IDS_WITH_NAMES_PATH = path.join(WORKSPACE_DIR, 'channel_ids_with_names.txt');
+const ISLAM_CHANNELS_JSON_PATH = path.join(DATASETS_DIR, 'islam_channels.json');
+const ISLAM_CHANNELS_CSV_PATH = path.join(DATASETS_DIR, 'islam_channels.csv');
+const CHANNEL_IDS_TXT_PATH = path.join(DATASETS_DIR, 'channel_ids.txt');
+const CHANNEL_IDS_WITH_NAMES_PATH = path.join(DATASETS_DIR, 'channel_ids_with_names.txt');
 const CANDIDATES_JSON_PATH = path.join(WORKSPACE_DIR, 'youtube_channel_candidates.json');
 
 const CATEGORIES = [

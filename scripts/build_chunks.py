@@ -12,7 +12,7 @@ import os
 import re
 from collections import defaultdict
 
-WORKSPACE_DIR = os.path.dirname(os.path.abspath(__file__))
+WORKSPACE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VIDEOS_JSON = os.path.join(WORKSPACE_DIR, "videos.json")
 DATA_DIR = os.path.join(WORKSPACE_DIR, "data")
 

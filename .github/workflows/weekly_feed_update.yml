@@ -25,7 +25,7 @@ jobs:
           node-version: 20
 
       - name: Ingest latest non-duplicate videos
-        run: node scrape_new_videos.js --all
+        run: node scripts/scrape_new_videos.js --all
 
       - name: Commit and push changes
         run: |

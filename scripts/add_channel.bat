@@ -1,0 +1,5 @@
+@echo off
+cd /d "%~dp0.."
+node scripts\add_channel.js %*
+if "%~1"=="" pause
+

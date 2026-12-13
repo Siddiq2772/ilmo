@@ -49,14 +49,14 @@ jobs:
           if [ -n "${{ inputs.name }}" ]; then
             CMD_ARGS="$CMD_ARGS --name \"${{ inputs.name }}\""
           fi
-          echo "Running: node add_channel.js $CMD_ARGS"
-          eval node add_channel.js $CMD_ARGS
+          echo "Running: node scripts/add_channel.js $CMD_ARGS"
+          eval node scripts/add_channel.js $CMD_ARGS
 
       - name: Commit and push changes
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add channels.json videos.json videos.js channel_ids.txt channel_ids_with_names.txt islam_channels.json islam_channels.csv || true
+          git add channels.json videos.json videos.js data/ datasets/channel_ids.txt datasets/channel_ids_with_names.txt datasets/islam_channels.json datasets/islam_channels.csv || true
           if git diff --staged --quiet; then
             echo "No changes detected. Working tree clean."
           else

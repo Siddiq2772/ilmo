@@ -20,7 +20,7 @@ const readline = require('readline');
 const { execFileSync } = require('child_process');
 
 function rebuildDataChunks() {
-    const script = path.join(WORKSPACE_DIR, 'build_chunks.py');
+    const script = path.join(__dirname, 'build_chunks.py');
     if (!fs.existsSync(script)) return;
     for (const py of ['python3', 'python']) {
         try {
@@ -36,7 +36,7 @@ function rebuildDataChunks() {
     console.warn('[Warning] Python not found; skipped rebuilding data/ chunks.');
 }
 
-const WORKSPACE_DIR = __dirname;
+const WORKSPACE_DIR = path.resolve(__dirname, '..');
 const CHANNELS_JSON_PATH = path.join(WORKSPACE_DIR, 'channels.json');
 const VIDEOS_JSON_PATH = path.join(WORKSPACE_DIR, 'videos.json');
 const VIDEOS_JS_PATH = path.join(WORKSPACE_DIR, 'videos.js');
