@@ -143,3 +143,7 @@ islamicvideos/
 ## Acknowledgments
 
 All credit and benefit belong to Allah alone. Every lecture, recitation, and reminder belongs to its respective scholars, teachers, and creators on YouTube—may Allah reward them abundantly for sharing knowledge. Any mistakes or oversights in curation or code are entirely ours, and feedback or corrections are always welcome.
+
+
+## ko-fi
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/D6L120QPE4)
