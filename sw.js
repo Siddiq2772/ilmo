@@ -1,5 +1,5 @@
 // ILMO Service Worker
-const CACHE_NAME = "ilmo-cache-v3";
+const CACHE_NAME = "ilmo-cache-v4";
 const PRECACHE_ASSETS = [
   "./",
   "index.html",
