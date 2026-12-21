@@ -85,7 +85,7 @@ node scripts/scrape_new_videos.js @yaqeeninstitute
 ```
 
 ### 3. Add a Channel (`scripts/add_channel.js`)
-Resolves a YouTube channel, assigns a category, imports its recent videos, and synchronizes `channels.json`, `videos.json`, `videos.js`, `data/`, and `datasets/`.
+Resolves a YouTube channel, assigns a category, imports its recent videos, and synchronizes `channels.json`, `videos.json`, `data/`, and `datasets/`.
 ```powershell
 scripts\add_channel.bat
 # or
@@ -95,7 +95,7 @@ node scripts/add_channel.js UC_CHANNEL_ID
 ```
 
 ### 4. Remove a Channel & Its Videos (`scripts/remove_channel.js`)
-Removes a channel and all of its videos across `channels.json`, `videos.json`, `videos.js`, `data/`, and `datasets/`.
+Removes a channel and all of its videos across `channels.json`, `videos.json`, `data/`, and `datasets/`.
 ```powershell
 scripts\remove_channel.bat
 # or
@@ -120,7 +120,6 @@ islamicvideos/
 ├── sw.js                       # Service Worker (Network-First for data chunks)
 ├── channels.json               # Curated channel list & metadata
 ├── videos.json                 # Master video database
-├── videos.js                   # Legacy single-file bundle
 │
 ├── css/
 │   └── styles.css              # Theme tokens, layout, and component styles

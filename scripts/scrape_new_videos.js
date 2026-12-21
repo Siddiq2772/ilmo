@@ -40,7 +40,6 @@ function rebuildDataChunks() {
 const WORKSPACE_DIR = path.resolve(__dirname, '..');
 const CHANNELS_JSON_PATH = path.join(WORKSPACE_DIR, 'channels.json');
 const VIDEOS_JSON_PATH = path.join(WORKSPACE_DIR, 'videos.json');
-const VIDEOS_JS_PATH = path.join(WORKSPACE_DIR, 'videos.js');
 
 const CONCURRENCY = 8;
 const TIMEOUT_MS = 12000;
@@ -321,10 +320,6 @@ async function main() {
         // Save videos.json
         fs.writeFileSync(VIDEOS_JSON_PATH, JSON.stringify(combined, null, 2), 'utf8');
         console.log(`[OK] Saved to videos.json (Total library: ${combined.length.toLocaleString()} videos)`);
-
-        // Save videos.js
-        fs.writeFileSync(VIDEOS_JS_PATH, 'window.VIDEOS_DATA = ' + JSON.stringify(combined) + ';\n', 'utf8');
-        console.log(`[OK] Synchronized videos.js`);
 
         rebuildDataChunks();
     } else {

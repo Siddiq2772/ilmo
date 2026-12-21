@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Fetch ALL videos from specific YouTube channels using yt-dlp (uploads playlist UU...)
-and merge non-duplicate videos into videos.json, videos.js, and data/ chunks.
+and merge non-duplicate videos into videos.json and data/ chunks.
 
 Usage:
   python scripts/fetch_full_channel.py UC_ID_1 UC_ID_2 ...
@@ -18,7 +18,6 @@ from yt_dlp import YoutubeDL
 WORKSPACE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHANNELS_JSON = os.path.join(WORKSPACE_DIR, "channels.json")
 VIDEOS_JSON = os.path.join(WORKSPACE_DIR, "videos.json")
-VIDEOS_JS = os.path.join(WORKSPACE_DIR, "videos.js")
 BUILD_CHUNKS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "build_chunks.py")
 
 VALID_ID_RE = re.compile(r"^[a-zA-Z0-9_-]{11}$")
@@ -128,9 +127,7 @@ def main():
         videos.sort(key=lambda v: v.get("publishedAt") or "", reverse=True)
         with open(VIDEOS_JSON, "w", encoding="utf-8") as f:
             json.dump(videos, f, ensure_ascii=False)
-        with open(VIDEOS_JS, "w", encoding="utf-8") as f:
-            f.write("window.VIDEOS_DATA = " + json.dumps(videos, ensure_ascii=False) + ";\n")
-        print(f"\n[OK] Saved {len(videos)} total videos (+{total_added} new) to videos.json and videos.js")
+        print(f"\n[OK] Saved {len(videos)} total videos (+{total_added} new) to videos.json")
         subprocess.run([sys.executable, BUILD_CHUNKS], check=True)
     else:
         print("\nNo new videos added.")

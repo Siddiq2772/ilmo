@@ -1721,36 +1721,87 @@ window.onRecThumbLoad = function (imgElement, videoId, currentVideoId) {
     }
 };
 
+const REC_BATCH_SIZE = 24;
+let recommendationShownCount = 0;
+
+function renderRecommendationBatch(currentVideoId, append = false) {
+    const start = append ? recommendationShownCount : 0;
+    const end = Math.min(start + REC_BATCH_SIZE, currentRecommendationCandidates.length);
+    const batch = currentRecommendationCandidates.slice(start, end);
+    const html = batch.map(video => createRecommendationCardHTML(video, currentVideoId)).join("");
+
+    if (append) {
+        dom.recommendationGrid.insertAdjacentHTML("beforeend", html);
+    } else {
+        dom.recommendationGrid.innerHTML = html;
+    }
+    recommendationShownCount = end;
+
+    const existingMoreBtn = document.getElementById("recLoadMoreBtn");
+    if (existingMoreBtn) existingMoreBtn.remove();
+
+    const remaining = currentRecommendationCandidates.length - recommendationShownCount;
+    if (remaining > 0) {
+        const btn = document.createElement("button");
+        btn.id = "recLoadMoreBtn";
+        btn.type = "button";
+        btn.className = "secondary-button";
+        btn.style.cssText = "width:100%;margin-top:12px;justify-content:center;";
+        btn.textContent = `Show more (${remaining.toLocaleString()} remaining)`;
+        btn.addEventListener("click", () => renderRecommendationBatch(currentVideoId, true));
+        dom.recommendationGrid.insertAdjacentElement("afterend", btn);
+    }
+}
+
 function renderRecommendations(currentVideo) {
+    const existingMoreBtn = document.getElementById("recLoadMoreBtn");
+    if (existingMoreBtn) existingMoreBtn.remove();
+    const recSub = document.querySelector(".recommendations-heading p");
+
     if (!currentVideo) {
         dom.recommendationGrid.innerHTML = "";
         currentRecommendationCandidates = [];
+        recommendationShownCount = 0;
+        if (recSub) recSub.textContent = "More videos from your selected library";
         return;
     }
 
-    currentRecommendationCandidates = VIDEOS
-        .filter(video => video.id !== currentVideo.id && isValidVideoId(video.id) && !brokenThumbnails.has(video.id))
-        .map(video => ({
-            video,
-            score: (video.category === currentVideo.category ? 2 : 0) +
-                (video.channel === currentVideo.channel ? 1 : 0)
-        }))
-        .sort((a, b) => {
-            if (b.score !== a.score) return b.score - a.score;
-            return new Date(b.video.publishedAt) - new Date(a.video.publishedAt);
-        })
-        .map(item => item.video);
+    const sameChannel = VIDEOS
+        .filter(video =>
+            video.id !== currentVideo.id &&
+            isValidVideoId(video.id) &&
+            !brokenThumbnails.has(video.id) &&
+            ((currentVideo.channelId && video.channelId === currentVideo.channelId) ||
+                video.channel === currentVideo.channel)
+        )
+        .sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
 
-    const initial = currentRecommendationCandidates.slice(0, 4);
+    if (sameChannel.length > 0) {
+        currentRecommendationCandidates = sameChannel;
+        if (recSub) recSub.textContent = `All ${sameChannel.length.toLocaleString()} more videos from ${currentVideo.channel}`;
+    } else {
+        currentRecommendationCandidates = VIDEOS
+            .filter(video => video.id !== currentVideo.id && isValidVideoId(video.id) && !brokenThumbnails.has(video.id))
+            .map(video => ({
+                video,
+                score: (video.category === currentVideo.category ? 2 : 0)
+            }))
+            .sort((a, b) => {
+                if (b.score !== a.score) return b.score - a.score;
+                return new Date(b.video.publishedAt) - new Date(a.video.publishedAt);
+            })
+            .map(item => item.video);
+        if (recSub) recSub.textContent = "More videos from your selected library";
+    }
 
-    if (!initial.length) {
+    if (!currentRecommendationCandidates.length) {
         dom.recommendationGrid.innerHTML = '<div class="recommendations-empty">Add more videos to the local demo dataset to see suggestions here.</div>';
+        recommendationShownCount = 0;
         return;
     }
 
-    dom.recommendationGrid.innerHTML = initial
-        .map(video => createRecommendationCardHTML(video, currentVideo.id))
-        .join("");
+    recommendationShownCount = 0;
+    renderRecommendationBatch(currentVideo.id, false);
 }
 
 function toggleDescription() {

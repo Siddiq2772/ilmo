@@ -36,7 +36,6 @@ function rebuildDataChunks() {
 const WORKSPACE_DIR = path.resolve(__dirname, '..');
 const DATASETS_DIR = path.join(WORKSPACE_DIR, 'datasets');
 const VIDEOS_JSON_PATH = path.join(WORKSPACE_DIR, 'videos.json');
-const VIDEOS_JS_PATH = path.join(WORKSPACE_DIR, 'videos.js');
 const CHANNELS_JSON_PATH = path.join(WORKSPACE_DIR, 'channels.json');
 const ISLAM_CHANNELS_JSON_PATH = path.join(DATASETS_DIR, 'islam_channels.json');
 const ISLAM_CHANNELS_CSV_PATH = path.join(DATASETS_DIR, 'islam_channels.csv');
@@ -201,25 +200,6 @@ async function main() {
     const videosRemoved = initialVideoCount - cleanVideos.length;
     fs.writeFileSync(VIDEOS_JSON_PATH, JSON.stringify(cleanVideos, null, 2), 'utf8');
     console.log(`[OK] videos.json: removed ${videosRemoved.toLocaleString()} videos (remaining: ${cleanVideos.length.toLocaleString()})`);
-
-    // 2. Clean videos.js
-    if (fs.existsSync(VIDEOS_JS_PATH)) {
-        try {
-            const jsContent = fs.readFileSync(VIDEOS_JS_PATH, 'utf8');
-            const prefix = 'window.VIDEOS_DATA = ';
-            const startIdx = jsContent.indexOf(prefix);
-            if (startIdx !== -1) {
-                let jsonStr = jsContent.substring(startIdx + prefix.length).trim();
-                if (jsonStr.endsWith(';')) jsonStr = jsonStr.slice(0, -1);
-                const jsVideos = JSON.parse(jsonStr);
-                const cleanJsVideos = jsVideos.filter(v => !isVideoMatch(v));
-                fs.writeFileSync(VIDEOS_JS_PATH, prefix + JSON.stringify(cleanJsVideos) + ';', 'utf8');
-                console.log(`[OK] videos.js: synchronized (${cleanJsVideos.length.toLocaleString()} videos remaining)`);
-            }
-        } catch (e) {
-            console.error('Error updating videos.js:', e.message);
-        }
-    }
 
     // 3. Clean channels.json
     function isChannelMatch(c) {

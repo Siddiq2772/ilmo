@@ -40,7 +40,6 @@ const WORKSPACE_DIR = path.resolve(__dirname, '..');
 const DATASETS_DIR = path.join(WORKSPACE_DIR, 'datasets');
 const CHANNELS_JSON_PATH = path.join(WORKSPACE_DIR, 'channels.json');
 const VIDEOS_JSON_PATH = path.join(WORKSPACE_DIR, 'videos.json');
-const VIDEOS_JS_PATH = path.join(WORKSPACE_DIR, 'videos.js');
 const ISLAM_CHANNELS_JSON_PATH = path.join(DATASETS_DIR, 'islam_channels.json');
 const ISLAM_CHANNELS_CSV_PATH = path.join(DATASETS_DIR, 'islam_channels.csv');
 const CHANNEL_IDS_TXT_PATH = path.join(DATASETS_DIR, 'channel_ids.txt');
@@ -427,9 +426,6 @@ function saveVideosToDatabase(newVideos, channelName) {
 
     if (addedCount > 0) {
         fs.writeFileSync(VIDEOS_JSON_PATH, JSON.stringify(videos, null, 2), 'utf8');
-        if (fs.existsSync(VIDEOS_JS_PATH)) {
-            fs.writeFileSync(VIDEOS_JS_PATH, 'window.VIDEOS_DATA = ' + JSON.stringify(videos) + ';', 'utf8');
-        }
     }
 
     return addedCount;
@@ -645,9 +641,6 @@ async function importChannelsFromFile(filePath, options = {}) {
         channels.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
         fs.writeFileSync(CHANNELS_JSON_PATH, JSON.stringify(channels, null, 2), 'utf8');
         fs.writeFileSync(VIDEOS_JSON_PATH, JSON.stringify(videos, null, 2), 'utf8');
-        if (fs.existsSync(VIDEOS_JS_PATH)) {
-            fs.writeFileSync(VIDEOS_JS_PATH, 'window.VIDEOS_DATA = ' + JSON.stringify(videos) + ';', 'utf8');
-        }
     }
 
     let queueIdx = 0;
@@ -890,7 +883,7 @@ async function main() {
 
     saveChannelMetadata(channelId, name, chosenCategory, handle, totalChannelVideos);
 
-    console.log(`[OK] videos.json and videos.js updated: added ${newVideosCount} new video(s)`);
+    console.log(`[OK] videos.json updated: added ${newVideosCount} new video(s)`);
     if (newVideosCount > 0) {
         rebuildDataChunks();
     }

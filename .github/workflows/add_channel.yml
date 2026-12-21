@@ -56,7 +56,7 @@ jobs:
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add channels.json videos.json videos.js data/ datasets/channel_ids.txt datasets/channel_ids_with_names.txt datasets/islam_channels.json datasets/islam_channels.csv || true
+          git add channels.json videos.json data/ datasets/channel_ids.txt datasets/channel_ids_with_names.txt datasets/islam_channels.json datasets/islam_channels.csv || true
           if git diff --staged --quiet; then
             echo "No changes detected. Working tree clean."
           else

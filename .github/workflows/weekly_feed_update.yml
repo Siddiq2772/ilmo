@@ -32,8 +32,8 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
 
-          if git status --porcelain | grep -E 'videos\.(json|js)|data/'; then
-            git add videos.json videos.js data/
+          if git status --porcelain | grep -E 'videos\.json|data/'; then
+            git add videos.json data/
             git commit -m "chore(data): automated weekly video feed ingestion [skip ci]"
             git push
             echo "New videos committed and pushed successfully."
