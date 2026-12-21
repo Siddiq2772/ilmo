@@ -30,7 +30,7 @@
     <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/icon-192.png">
-    <link rel="stylesheet" href="css/styles.css?v=2.3.6">
+    <link rel="stylesheet" href="css/styles.css?v=2.3.7">
 </head>
 
 <body>
@@ -144,6 +144,18 @@
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
             <polyline points="7 10 12 15 17 10" />
             <line x1="12" y1="15" x2="12" y2="3" />
+        </symbol>
+        <symbol id="i-maximize" viewBox="0 0 24 24">
+            <polyline points="15 3 21 3 21 9" />
+            <polyline points="9 21 3 21 3 15" />
+            <line x1="21" y1="3" x2="14" y2="10" />
+            <line x1="3" y1="21" x2="10" y2="14" />
+        </symbol>
+        <symbol id="i-minimize" viewBox="0 0 24 24">
+            <polyline points="4 14 10 14 10 20" />
+            <polyline points="20 10 14 10 14 4" />
+            <line x1="14" y1="10" x2="21" y2="3" />
+            <line x1="3" y1="21" x2="10" y2="14" />
         </symbol>
     </svg>
 
@@ -877,11 +889,17 @@
                     </svg>
                 </button>
             </div>
-            <div class="player-frame-wrap">
+            <div class="player-frame-wrap" id="playerFrameWrap">
                 <iframe id="videoFrame" src="" title="Selected Islamic video"
                     sandbox="allow-scripts allow-same-origin allow-presentation allow-forms"
                     allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                <button class="exit-fullscreen-btn" id="exitFullscreenBtn" type="button"
+                    aria-label="Exit fullscreen" title="Exit fullscreen" hidden>
+                    <svg class="icon sm">
+                        <use href="#i-minimize" />
+                    </svg><span>Exit Fullscreen</span>
+                </button>
                 <div class="player-unavailable" id="playerUnavailable">
                     <svg class="icon">
                         <use href="#i-alert" />
@@ -899,6 +917,11 @@
                         <svg class="icon sm">
                             <use href="#i-bookmark" />
                         </svg><span>Save to Watch Later</span>
+                    </button>
+                    <button class="secondary-button" id="playerFullscreenBtn" type="button">
+                        <svg class="icon sm">
+                            <use href="#i-maximize" />
+                        </svg><span>Fullscreen</span>
                     </button>
                     <a class="secondary-button youtube-link" id="youtubeFallback" href="#" target="_blank"
                         rel="noopener noreferrer">
@@ -929,7 +952,7 @@
 
     <script src="data/manifest.js"></script>
     <script src="data/cat_islamic_history_stories.js"></script>
-    <script src="js/app.js?v=2.3.6" defer></script>
+    <script src="js/app.js?v=2.3.7" defer></script>
 </body>
 
 </html>

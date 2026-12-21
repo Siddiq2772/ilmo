@@ -63,7 +63,10 @@ const dom = {
     playerModal: $("#playerModal"),
     playerDialog: $("#playerDialog"),
     recommendationGrid: $("#recommendationGrid"),
+    playerFrameWrap: $("#playerFrameWrap"),
     videoFrame: $("#videoFrame"),
+    playerFullscreenBtn: $("#playerFullscreenBtn"),
+    exitFullscreenBtn: $("#exitFullscreenBtn"),
     playerUnavailable: $("#playerUnavailable"),
     playerTitle: $("#playerTitle"),
     playerMeta: $("#playerMeta"),
@@ -1635,6 +1638,8 @@ function closePlayer(fromPopState = false) {
         return;
     }
 
+    exitPlayerFullscreen();
+
     // Clear the iframe immediately so playback and audio stop before the
     // modal's visual fade-out has finished.
     dom.videoFrame.src = "";
@@ -1657,6 +1662,57 @@ function updatePlayerSaveButton() {
     const saved = state.saved.has(state.currentVideo.id);
     dom.playerSaveButton.innerHTML = `${icon("bookmark", "sm")}<span>${saved ? "Remove from Watch Later" : "Save to Watch Later"}</span>`;
     dom.playerSaveButton.setAttribute("aria-pressed", String(saved));
+}
+
+function isPlayerFullscreen() {
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    return Boolean(fsEl && fsEl === dom.playerFrameWrap) ||
+        Boolean(dom.playerFrameWrap && dom.playerFrameWrap.classList.contains("is-expanded-fullscreen"));
+}
+
+function syncFullscreenUI() {
+    const active = isPlayerFullscreen();
+    if (dom.playerFullscreenBtn) {
+        dom.playerFullscreenBtn.innerHTML = `${icon(active ? "minimize" : "maximize", "sm")}<span>${active ? "Exit Fullscreen" : "Fullscreen"}</span>`;
+        dom.playerFullscreenBtn.setAttribute("aria-pressed", String(active));
+    }
+    if (dom.exitFullscreenBtn) {
+        dom.exitFullscreenBtn.hidden = !(dom.playerFrameWrap && dom.playerFrameWrap.classList.contains("is-expanded-fullscreen"));
+    }
+}
+
+function exitPlayerFullscreen() {
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsEl) {
+        const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exitFn) Promise.resolve(exitFn.call(document)).catch(() => {});
+    }
+    if (dom.playerFrameWrap) {
+        dom.playerFrameWrap.classList.remove("is-expanded-fullscreen");
+    }
+    syncFullscreenUI();
+}
+
+async function togglePlayerFullscreen() {
+    if (!dom.playerFrameWrap) return;
+    if (isPlayerFullscreen()) {
+        exitPlayerFullscreen();
+        return;
+    }
+
+    const reqFn = dom.playerFrameWrap.requestFullscreen || dom.playerFrameWrap.webkitRequestFullscreen;
+    if (reqFn) {
+        try {
+            await reqFn.call(dom.playerFrameWrap);
+            syncFullscreenUI();
+            return;
+        } catch (err) {
+            // Fall back to CSS full-viewport expansion below
+        }
+    }
+
+    dom.playerFrameWrap.classList.add("is-expanded-fullscreen");
+    syncFullscreenUI();
 }
 
 let currentRecommendationCandidates = [];
@@ -2612,6 +2668,14 @@ function initEvents() {
     });
 
     dom.closePlayerButton.addEventListener("click", () => closePlayer(false));
+    if (dom.playerFullscreenBtn) {
+        dom.playerFullscreenBtn.addEventListener("click", togglePlayerFullscreen);
+    }
+    if (dom.exitFullscreenBtn) {
+        dom.exitFullscreenBtn.addEventListener("click", exitPlayerFullscreen);
+    }
+    document.addEventListener("fullscreenchange", syncFullscreenUI);
+    document.addEventListener("webkitfullscreenchange", syncFullscreenUI);
     dom.playerDialog.addEventListener("click", event => {
         const recommendationButton = event.target.closest("[data-recommendation-id]");
         if (recommendationButton) {
