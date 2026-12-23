@@ -16,6 +16,8 @@ const PAGE_SIZE = 24;
 // 2. APPLICATION STATE
 // =========================================================
 const STORAGE_KEY = "islamic-video-portal.watch-later.v1";
+const HISTORY_STORAGE_KEY = "islamic-video-portal.history.v1";
+const HISTORY_LIMIT = 200;
 const CHANNELS = [
     "Yaqeen Institute",
     "Mufti Menk",
@@ -31,6 +33,7 @@ const state = {
     sort: "recent",
     visibleCount: PAGE_SIZE,
     saved: new Set(),
+    history: [],
     currentVideo: null,
     descriptionExpanded: false,
     returnFocus: null,
@@ -57,6 +60,7 @@ const dom = {
     resultsCopy: $("#resultsCopy"),
     savedCount: $("#savedCount"),
     sidebarSavedCount: $("#sidebarSavedCount"),
+    sidebarHistoryCount: $("#sidebarHistoryCount"),
     watchLaterShortcut: $("#watchLaterShortcut"),
     pageTitle: $("#pageTitle"),
     pageDescription: $("#pageDescription"),
@@ -836,10 +840,66 @@ function toggleWatchLater(videoId) {
     showToast(savedMessage);
 }
 
+function extractHistoryVideoId(link) {
+    if (typeof link !== "string") return "";
+    const match = link.match(/[?&]v=([a-zA-Z0-9_-]{11})/);
+    if (match && isValidVideoId(match[1])) return match[1];
+    return isValidVideoId(link.trim()) ? link.trim() : "";
+}
+
+function loadWatchHistory() {
+    try {
+        const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        const seenIds = new Set();
+        const dedupedLinks = [];
+        for (const item of parsed) {
+            const vid = extractHistoryVideoId(item);
+            if (!vid || seenIds.has(vid)) continue;
+            seenIds.add(vid);
+            dedupedLinks.push(`https://www.youtube.com/watch?v=${vid}`);
+            if (dedupedLinks.length >= HISTORY_LIMIT) break;
+        }
+        return dedupedLinks;
+    } catch (error) {
+        console.warn("Watch History storage is unavailable; using session-only history.", error);
+        return [];
+    }
+}
+
+function saveWatchHistory() {
+    try {
+        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(state.history));
+    } catch (error) {
+        console.warn("Could not persist Watch History in this browser.", error);
+    }
+}
+
+function recordWatchHistory(videoId) {
+    if (!isValidVideoId(videoId)) return;
+    const link = `https://www.youtube.com/watch?v=${videoId}`;
+    state.history = [
+        link,
+        ...state.history.filter(existing => extractHistoryVideoId(existing) !== videoId)
+    ].slice(0, HISTORY_LIMIT);
+    saveWatchHistory();
+    updateSavedCounts();
+}
+
+function clearWatchHistory() {
+    state.history = [];
+    saveWatchHistory();
+    renderAll();
+    showToast("Watch history cleared.");
+}
+
 function updateSavedCounts() {
     const count = state.saved.size;
     if (dom.savedCount) dom.savedCount.textContent = count;
     if (dom.sidebarSavedCount) dom.sidebarSavedCount.textContent = count;
+    if (dom.sidebarHistoryCount) dom.sidebarHistoryCount.textContent = state.history.length;
     if (dom.bottomSavedCount) {
         dom.bottomSavedCount.textContent = count;
         dom.bottomSavedCount.style.display = count > 0 ? "inline-flex" : "none";
@@ -927,11 +987,26 @@ window.onThumbLoad = function (imgElement, videoId) {
 function filterVideos() {
     const query = state.query.trim().toLowerCase();
     const isSavedView = state.view === "watch-later";
+    const isHistoryView = state.view === "history";
     const filterChannel = state.channel !== "All Channels";
     const selectedCategory = normalizeCategory(state.category);
     const filterCategory = selectedCategory !== "All Topics";
     const prefLang = userPreferences.language || "all";
     const isKidsMode = userPreferences.audience === "kids";
+
+    if (isHistoryView) {
+        const results = [];
+        for (const link of state.history) {
+            const vid = extractHistoryVideoId(link);
+            const v = getVideoById(vid);
+            if (!v || brokenThumbnails.has(v.id)) continue;
+            if (filterChannel && !isChannelMatch(v.channel, state.channel)) continue;
+            if (filterCategory && !filterChannel && v.category !== selectedCategory) continue;
+            if (query && !v._idx.includes(query)) continue;
+            results.push(v);
+        }
+        return results;
+    }
 
     const results = [];
     const len = VIDEOS.length;
@@ -1118,7 +1193,7 @@ function renderFilterBars() {
 function updateNavigation() {
     $$(".nav-item").forEach(button => {
         const isView = button.dataset.view && button.dataset.view === state.view;
-        const isCategory = button.dataset.category && button.dataset.category === state.category && state.view !== "watch-later" && state.view !== "channels";
+        const isCategory = button.dataset.category && button.dataset.category === state.category && state.view !== "watch-later" && state.view !== "history" && state.view !== "channels";
         const active = Boolean(isView || isCategory);
         button.classList.toggle("active", active);
         if (active) button.setAttribute("aria-current", "page");
@@ -1136,25 +1211,29 @@ function updateNavigation() {
         ? "Support the Project"
         : state.view === "watch-later"
             ? "Your saved collection."
-            : state.view === "channels"
-                ? "All Islamic Channels"
-                : state.category !== "All Topics"
-                    ? state.category
-                    : state.channel !== "All Channels"
-                        ? state.channel
-                        : "Learn with intention.";
+            : state.view === "history"
+                ? "Watch History"
+                : state.view === "channels"
+                    ? "All Islamic Channels"
+                    : state.category !== "All Topics"
+                        ? state.category
+                        : state.channel !== "All Channels"
+                            ? state.channel
+                            : "Learn with intention.";
 
     dom.pageDescription.textContent = state.view === "support"
         ? "A quiet, ad-free space for authentic Islamic knowledge. Completely free for everyone, forever."
         : state.view === "watch-later"
             ? "Your saved lectures and reminders, ready whenever you are."
-            : state.view === "channels"
-                ? `Explore ${ALL_CHANNELS.length ? ALL_CHANNELS.length.toLocaleString() : '2,307'} selected Islamic YouTube channels. Click any channel to browse their videos in the portal.`
-                : state.category !== "All Topics"
-                    ? `Explore selected videos filed under ${state.category.toLowerCase()}.`
-                    : state.channel !== "All Channels"
-                        ? `Browse selected videos from ${state.channel}.`
-                        : "Explore thoughtful lectures, Quran studies and reminders from selected Islamic educators.";
+            : state.view === "history"
+                ? "Videos you have recently watched in this browser (stored locally as links)."
+                : state.view === "channels"
+                    ? `Explore ${ALL_CHANNELS.length ? ALL_CHANNELS.length.toLocaleString() : '2,307'} selected Islamic YouTube channels. Click any channel to browse their videos in the portal.`
+                    : state.category !== "All Topics"
+                        ? `Explore selected videos filed under ${state.category.toLowerCase()}.`
+                        : state.channel !== "All Channels"
+                            ? `Browse selected videos from ${state.channel}.`
+                            : "Explore thoughtful lectures, Quran studies and reminders from selected Islamic educators.";
 }
 
 // =========================================================
@@ -1209,14 +1288,22 @@ function renderEmptyState(results) {
     }
 
     const isSavedView = state.view === "watch-later";
+    const isHistoryView = state.view === "history";
     const hasSavedItems = state.saved.size > 0;
+    const hasHistoryItems = state.history.length > 0;
     let heading = "No videos match your search";
     let message = "Try another search term or change your filters.";
     let buttonText = "Clear all filters";
     let buttonAction = "reset";
     let iconName = "search";
 
-    if (isSavedView && !hasSavedItems) {
+    if (isHistoryView && !hasHistoryItems) {
+        heading = "Your Watch History is empty";
+        message = "Videos you open will be saved here locally as links, with no duplicates.";
+        buttonText = "Explore videos";
+        buttonAction = "explore";
+        iconName = "clock";
+    } else if (isSavedView && !hasSavedItems) {
         heading = "Your Watch Later list is empty";
         message = "Save lectures and reminders to keep them close for another time.";
         buttonText = "Explore videos";
@@ -1255,10 +1342,15 @@ function renderEmptyState(results) {
 
 function updateResultCount(results, visibleCount) {
     if (dom.resultsCopy) dom.resultsCopy.classList.remove("has-suggest-btn");
-    const total = state.view === "watch-later" ? state.saved.size : VIDEOS.length;
+    const total = state.view === "watch-later" ? state.saved.size : state.view === "history" ? state.history.length : VIDEOS.length;
     const shown = visibleCount !== undefined ? Math.min(visibleCount, results.length) : results.length;
     if (state.view === "watch-later") {
         dom.resultsCopy.innerHTML = `Showing <strong>${shown} of ${results.length} saved videos</strong>`;
+    } else if (state.view === "history") {
+        const clearBtn = state.history.length > 0
+            ? ` &nbsp;·&nbsp; <button class="channel-suggest-header-btn" type="button" data-action="clear-history"><span>Clear History</span></button>`
+            : "";
+        dom.resultsCopy.innerHTML = `Showing <strong>${shown} of ${results.length} watched videos</strong>${clearBtn}`;
     } else {
         dom.resultsCopy.innerHTML = `Showing <strong>${shown} of ${results.length.toLocaleString()} videos</strong> <span class="results-total-note">(${total.toLocaleString()} total in library)</span>`;
     }
@@ -1586,6 +1678,7 @@ function openPlayer(videoId, triggerElement) {
 
     const theaterAlreadyOpen = dom.playerModal.classList.contains("is-open");
     state.currentVideo = video;
+    recordWatchHistory(video.id);
     if (!theaterAlreadyOpen) {
         state.returnFocus = triggerElement || document.activeElement;
         history.pushState({ modal: "player", videoId: video.id }, "");
@@ -1918,6 +2011,8 @@ function navigateFromSidebar(button) {
     if (button.dataset.view) {
         if (button.dataset.view === "watch-later") {
             state.view = "watch-later";
+        } else if (button.dataset.view === "history") {
+            state.view = "history";
         } else if (button.dataset.view === "channels") {
             state.view = "channels";
             state.channel = "All Channels";
@@ -2010,6 +2105,8 @@ function handleVideoGridClick(event) {
         openChannelRequestModal("remove", channelName || "", channelUrl || "");
     } else if (action === "open-channel-request") {
         openChannelRequestModal("add", state.query || "");
+    } else if (action === "clear-history") {
+        clearWatchHistory();
     }
 }
 
@@ -2883,6 +2980,7 @@ async function init() {
     await Promise.all([loadVideos(), loadChannelMetadata()]);
     indexVideos(VIDEOS);
     state.saved = loadSavedVideos();
+    state.history = loadWatchHistory();
     userPreferences = loadPreferences();
     applyTheme(userPreferences.theme);
     updatePreferencesUI();
